@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EduInspect — Dashboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>body{font-family:'Inter',sans-serif;}</style>
+</head>
+<body class="min-h-screen bg-gray-50">
+  <nav class="bg-white border-b border-gray-200 px-5 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-2">
+      <svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 17V7m0 10a2 2 0 01-2 2H5a2 2 0 01-2-2V7a2 2 0 012-2h2a2 2 0 012 2m0 10a2 2 0 002 2h2a2 2 0 002-2M9 7a2 2 0 012-2h2a2 2 0 012 2m0 10V7m0 10a2 2 0 002 2h2a2 2 0 002-2V7a2 2 0 00-2-2h-2a2 2 0 00-2 2"/>
+      </svg>
+      <span class="font-semibold text-gray-800 text-sm">EduInspect</span>
+      <span class="text-gray-400 text-sm">/</span>
+      <span class="text-gray-500 text-sm">Administrador</span>
+    </div>
+    <div class="flex items-center gap-3">
+      <span class="text-xs bg-amber-100 text-amber-700 px-2 py-0.5 rounded-full font-medium">Administrador</span>
+      <span class="text-xs text-gray-500">{{ user }}</span>
+      <a href="/logout" class="text-xs text-red-500 hover:text-red-700">Cerrar sesión</a>
+    </div>
+  </nav>
+
+  <main class="max-w-5xl mx-auto py-7 px-4">
+    <h1 class="text-xl font-semibold text-gray-900 mb-1">Panel de control</h1>
+    <p class="text-sm text-gray-500 mb-6">Seguimiento administrativo de reportes institucionales.</p>
+
+    <div class="grid grid-cols-4 gap-4 mb-6">
+      <div class="bg-white rounded-xl border border-gray-200 p-4">
+        <p class="text-xs text-gray-500 mb-1">Total reportes</p>
+        <p class="text-2xl font-semibold text-gray-900">{{ total }}</p>
+      </div>
+      <div class="bg-amber-50 rounded-xl border border-amber-200 p-4">
+        <p class="text-xs text-amber-600 mb-1">Pendientes</p>
+        <p class="text-2xl font-semibold text-amber-700">{{ pendientes }}</p>
+      </div>
+      <div class="bg-green-50 rounded-xl border border-green-200 p-4">
+        <p class="text-xs text-green-600 mb-1">Atendidos</p>
+        <p class="text-2xl font-semibold text-green-700">{{ atendidos }}</p>
+      </div>
+      <div class="bg-blue-50 rounded-xl border border-blue-200 p-4">
+        <p class="text-xs text-blue-600 mb-1">% Atendido</p>
+        <p class="text-2xl font-semibold text-blue-700">{{ pct }}%</p>
+      </div>
+    </div>
+
+    <div class="bg-white rounded-xl border border-gray-200 p-4 mb-4">
+      <form method="GET" action="/dashboard" class="flex flex-wrap gap-3 items-end">
+        <div>
+          <label class="block text-xs text-gray-500 mb-1">Tipo de espacio</label>
+          <select name="location" class="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-400">
+            <option value="">Todos</option>
+            <option value="classrooms"   {% if location_filter=='classrooms'   %}selected{% endif %}>Aulas</option>
+            <option value="bathrooms"    {% if location_filter=='bathrooms'    %}selected{% endif %}>Baños</option>
+            <option value="common_areas" {% if location_filter=='common_areas' %}selected{% endif %}>Áreas comunes</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs text-gray-500 mb-1">Estado</label>
+          <select name="status" class="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-400">
+            <option value="">Todos</option>
+            <option value="pending"  {% if status_filter=='pending'  %}selected{% endif %}>Pendiente</option>
+            <option value="attended" {% if status_filter=='attended' %}selected{% endif %}>Atendido</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs text-gray-500 mb-1">Buscar</label>
+          <input type="text" name="search" value="{{ search }}" placeholder="Nombre, edificio o espacio..."
+                 class="border border-gray-300 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-gray-400 w-48">
+        </div>
+        <button type="submit" class="bg-gray-900 text-white text-sm font-medium px-4 py-2 rounded-lg hover:bg-gray-700 transition-colors">Filtrar</button>
+        <a href="/dashboard" class="bg-gray-100 text-gray-700 text-sm font-medium px-4 py-2 rounded-lg hover:bg-gray-200 transition-colors">Limpiar</a>
+      </form>
+    </div>
+
+    <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
+      <table class="w-full text-sm">
+        <thead>
+          <tr class="border-b border-gray-200 bg-gray-50">
+            <th class="text-left text-xs font-semibold text-gray-400 uppercase tracking-wider px-4 py-3">ID</th>
+            <th class="text-left text-xs font-semibold text-gray-400 uppercase tracking-wider px-4 py-3">Fecha</th>
+            <th class="text-left text-xs font-semibold text-gray-400 uppercase tracking-wider px-4 py-3">Reportante</th>
+            <th class="text-left text-xs font-semibold text-gray-400 uppercase tracking-wider px-4 py-3">Tipo</th>
+            <th class="text-left text-xs font-semibold text-gray-400 uppercase tracking-wider px-4 py-3">Ubicación</th>
+            <th class="text-left text-xs font-semibold text-gray-400 uppercase tracking-wider px-4 py-3">Estado</th>
+            <th class="px-4 py-3"></th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100">
+          {% for rep in reportes %}
+          <tr class="hover:bg-gray-50">
+            <td class="px-4 py-3 text-gray-400 font-mono text-xs">#{{ rep.id }}</td>
+            <td class="px-4 py-3 text-gray-700">{{ rep.report_date }}</td>
+            <td class="px-4 py-3 font-medium text-gray-900">{{ rep.reporter_name }}</td>
+            <td class="px-4 py-3 text-gray-600">
+              {% if rep.location_type == 'classrooms' %}Aulas
+              {% elif rep.location_type == 'bathrooms' %}Baños
+              {% else %}Áreas comunes{% endif %}
+            </td>
+            <td class="px-4 py-3 text-gray-600 max-w-xs truncate">{{ rep.building | replace('_',' ') }} / {{ rep.room }}</td>
+            <td class="px-4 py-3">
+              {% if rep.status == 'pending' %}
+              <span class="inline-flex px-2 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-700">Pendiente</span>
+              {% else %}
+              <span class="inline-flex px-2 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-700">Atendido</span>
+              {% endif %}
+            </td>
+            <td class="px-4 py-3">
+              <a href="http://localhost:5003/reporte/{{ rep.id }}" target="_blank" class="text-blue-600 hover:text-blue-800 text-xs font-medium">Ver →</a>
+            </td>
+          </tr>
+          {% else %}
+          <tr><td colspan="7" class="px-4 py-8 text-center text-gray-400 text-sm">Sin resultados para los filtros aplicados.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+      {% if total_pages > 1 %}
+      <div class="px-4 py-3 border-t border-gray-200 flex items-center justify-between text-xs text-gray-500">
+        <span>Página {{ page }} de {{ total_pages }}</span>
+        <div class="flex gap-2">
+          {% if page > 1 %}<a href="?page={{ page-1 }}&location={{ location_filter }}&status={{ status_filter }}&search={{ search }}" class="px-3 py-1 border border-gray-300 rounded hover:bg-gray-50">← Anterior</a>{% endif %}
+          {% if page < total_pages %}<a href="?page={{ page+1 }}&location={{ location_filter }}&status={{ status_filter }}&search={{ search }}" class="px-3 py-1 border border-gray-300 rounded hover:bg-gray-50">Siguiente →</a>{% endif %}
+        </div>
+      </div>
+      {% endif %}
+    </div>
+  </main>
+</body>
+</html>

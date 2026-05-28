@@ -1,0 +1,114 @@
+version: '3.8'
+
+services:
+
+  db:
+    image: mysql:8.0
+    restart: always
+    environment:
+      MYSQL_ROOT_PASSWORD: rootpass
+      MYSQL_DATABASE: eduinspect
+    volumes:
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql
+      - db_data:/var/lib/mysql
+    ports:
+      - "3306:3306"
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    restart: always
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  modulo_auth:
+    build: ./modulo_auth
+    ports:
+      - "5000:5000"
+    environment:
+      DB_HOST: db
+      DB_USER: root
+      DB_PASSWORD: rootpass
+      DB_NAME: eduinspect
+      SECRET_KEY: clave_secreta_auth
+      REDIS_URL: redis://redis:6379/0
+    volumes:
+      - ./modulo_auth:/app
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: on-failure
+
+  modulo1:
+    build: ./modulo1
+    ports:
+      - "5001:5000"
+    environment:
+      DB_HOST: db
+      DB_USER: root
+      DB_PASSWORD: rootpass
+      DB_NAME: eduinspect
+      SECRET_KEY: clave_secreta_modulo1
+      REDIS_URL: redis://redis:6379/0
+    volumes:
+      - ./modulo1:/app
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: on-failure
+
+  modulo2:
+    build: ./modulo2
+    ports:
+      - "5002:5000"
+    environment:
+      DB_HOST: db
+      DB_USER: root
+      DB_PASSWORD: rootpass
+      DB_NAME: eduinspect
+      SECRET_KEY: clave_secreta_modulo2
+      REDIS_URL: redis://redis:6379/0
+    volumes:
+      - ./modulo2:/app
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: on-failure
+
+  modulo3:
+    build: ./modulo3
+    ports:
+      - "5003:5000"
+    environment:
+      DB_HOST: db
+      DB_USER: root
+      DB_PASSWORD: rootpass
+      DB_NAME: eduinspect
+      SECRET_KEY: clave_secreta_modulo3
+      REDIS_URL: redis://redis:6379/0
+    volumes:
+      - ./modulo3:/app
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: on-failure
+
+volumes:
+  db_data:

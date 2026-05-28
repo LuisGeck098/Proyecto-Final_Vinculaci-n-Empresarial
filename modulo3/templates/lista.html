@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>EduInspect — Reportes</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>body{font-family:'Inter',sans-serif;}</style>
+</head>
+<body class="min-h-screen bg-gray-50">
+  <nav class="bg-white border-b border-gray-200 px-5 py-3 flex items-center justify-between">
+    <div class="flex items-center gap-2">
+      <svg class="w-5 h-5 text-gray-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/>
+      </svg>
+      <span class="font-semibold text-gray-800 text-sm">EduInspect</span>
+      <span class="text-gray-400 text-sm">/</span>
+      <span class="text-gray-500 text-sm">Técnico</span>
+    </div>
+    <div class="flex items-center gap-3">
+      <span class="text-xs bg-green-100 text-green-700 px-2 py-0.5 rounded-full font-medium">Técnico</span>
+      <span class="text-xs text-gray-500">{{ user }}</span>
+      <a href="/logout" class="text-xs text-red-500 hover:text-red-700">Cerrar sesión</a>
+    </div>
+  </nav>
+
+  <main class="max-w-4xl mx-auto py-7 px-4">
+    <h1 class="text-xl font-semibold text-gray-900 mb-1">Reportes asignados</h1>
+    <p class="text-sm text-gray-500 mb-6">Selecciona un reporte para registrar la atención.</p>
+
+    {% set pendientes = reportes | selectattr('status','equalto','pending') | list %}
+    {% set atendidos  = reportes | selectattr('status','equalto','attended') | list %}
+
+    {% if pendientes %}
+    <div class="bg-white rounded-xl border border-gray-200 overflow-hidden mb-5">
+      <div class="px-5 py-3 border-b border-gray-200 flex items-center gap-2">
+        <span class="inline-flex px-2.5 py-0.5 rounded-full text-xs font-medium bg-amber-100 text-amber-700">
+          Pendientes — {{ pendientes | length }}
+        </span>
+      </div>
+      <table class="w-full text-sm">
+        <thead><tr class="bg-gray-50 border-b border-gray-200">
+          <th class="text-left text-xs font-semibold text-gray-400 uppercase tracking-wider px-4 py-3">ID</th>
+          <th class="text-left text-xs font-semibold text-gray-400 uppercase tracking-wider px-4 py-3">Fecha</th>
+          <th class="text-left text-xs font-semibold text-gray-400 uppercase tracking-wider px-4 py-3">Reportante</th>
+          <th class="text-left text-xs font-semibold text-gray-400 uppercase tracking-wider px-4 py-3">Ubicación</th>
+          <th class="px-4 py-3"></th>
+        </tr></thead>
+        <tbody class="divide-y divide-gray-100">
+          {% for rep in pendientes %}
+          <tr class="hover:bg-gray-50">
+            <td class="px-4 py-3 text-gray-400 font-mono text-xs">#{{ rep.id }}</td>
+            <td class="px-4 py-3 text-gray-700">{{ rep.report_date }}</td>
+            <td class="px-4 py-3 font-medium text-gray-900">{{ rep.reporter_name }}</td>
+            <td class="px-4 py-3 text-gray-600">{{ rep.building | replace('_',' ') }} / {{ rep.room }}</td>
+            <td class="px-4 py-3"><a href="/reporte/{{ rep.id }}" class="text-teal-600 hover:text-teal-800 text-xs font-medium">Atender →</a></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
+
+    {% if atendidos %}
+    <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
+      <div class="px-5 py-3 border-b border-gray-200">
+        <span class="inline-flex px-2.5 py-0.5 rounded-full text-xs font-medium bg-green-100 text-green-700">
+          Atendidos — {{ atendidos | length }}
+        </span>
+      </div>
+      <table class="w-full text-sm">
+        <thead><tr class="bg-gray-50 border-b border-gray-200">
+          <th class="text-left text-xs font-semibold text-gray-400 uppercase tracking-wider px-4 py-3">ID</th>
+          <th class="text-left text-xs font-semibold text-gray-400 uppercase tracking-wider px-4 py-3">Fecha</th>
+          <th class="text-left text-xs font-semibold text-gray-400 uppercase tracking-wider px-4 py-3">Reportante</th>
+          <th class="text-left text-xs font-semibold text-gray-400 uppercase tracking-wider px-4 py-3">Ubicación</th>
+          <th class="px-4 py-3"></th>
+        </tr></thead>
+        <tbody class="divide-y divide-gray-100">
+          {% for rep in atendidos %}
+          <tr class="hover:bg-gray-50">
+            <td class="px-4 py-3 text-gray-400 font-mono text-xs">#{{ rep.id }}</td>
+            <td class="px-4 py-3 text-gray-700">{{ rep.report_date }}</td>
+            <td class="px-4 py-3 font-medium text-gray-900">{{ rep.reporter_name }}</td>
+            <td class="px-4 py-3 text-gray-600">{{ rep.building | replace('_',' ') }} / {{ rep.room }}</td>
+            <td class="px-4 py-3"><a href="/reporte/{{ rep.id }}" class="text-blue-600 hover:text-blue-800 text-xs font-medium">Ver →</a></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% endif %}
+  </main>
+</body>
+</html>

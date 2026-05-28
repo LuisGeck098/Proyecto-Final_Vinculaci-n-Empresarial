@@ -1,0 +1,4 @@
+Flask
+Flask-Session
+redis
+mysql-connector-python
